@@ -2,6 +2,10 @@ plugins {
     id 'com.android.library'
 }
 
+// v1: Godot 3.x, 4.0, 4.1 - v2: Godot 4.2+
+// The scripts in ./scripts/android pass this with -PgodotPluginVersion
+def godotPluginVersion = project.findProperty('godotPluginVersion') ?: 'v1'
+
 android {
     namespace 'vn.kyoz.godot.rating'
     compileSdk 33
@@ -11,6 +15,8 @@ android {
         targetSdk 33
         versionCode 1
         versionName "1.0"
+
+        manifestPlaceholders = [godotPluginVersion: godotPluginVersion]
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -27,9 +33,10 @@ android {
     }
 }
 
+// Also update Rating.gdap (v1) and addon/rating_export_plugin.gd (v2) when changing the versions
 dependencies {
     compileOnly fileTree(dir: 'libs', include: ['godot-lib*.aar'])
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.play:review:2.0.1'
+    implementation 'com.google.android.play:review:2.0.2'
     implementation 'com.google.android.gms:play-services-base:18.2.0'
 }

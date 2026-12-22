@@ -1,9 +1,9 @@
 package vn.kyoz.godot.rating;
 
+import android.app.Activity;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import androidx.collection.ArraySet;
 
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
@@ -17,6 +17,7 @@ import org.godotengine.godot.plugin.GodotPlugin;
 import org.godotengine.godot.plugin.SignalInfo;
 import org.godotengine.godot.plugin.UsedByGodot;
 
+import java.util.HashSet;
 import java.util.Set;
 
 public class Rating extends GodotPlugin {
@@ -29,16 +30,16 @@ public class Rating extends GodotPlugin {
     @NonNull
     @Override
     public String getPluginName() {
-        return getClass().getSimpleName();
+        return "Rating";
     }
 
 
     @NonNull
     @Override
     public Set<SignalInfo> getPluginSignals() {
-        Set<SignalInfo> signals = new ArraySet<>();
+        Set<SignalInfo> signals = new HashSet<>();
 
-        signals.add(new SignalInfo("rating_error", String. class));
+        signals.add(new SignalInfo("rating_error", String.class));
         signals.add(new SignalInfo("rating_completed"));
 
         return signals;
@@ -46,33 +47,64 @@ public class Rating extends GodotPlugin {
 
     @UsedByGodot
     public void show() {
-        GoogleApiAvailability googleApiAvailability = GoogleApiAvailability.getInstance();
-        int status = googleApiAvailability.isGooglePlayServicesAvailable(getActivity());
-
-        if (status != ConnectionResult.SUCCESS) {
-            emitSignal("rating_error", "ERROR_GOOGLE_PLAY_UNAVAILABLE");
-            Log.e(TAG, "ERROR_GOOGLE_PLAY_UNAVAILABLE");
+        Activity activity = getActivity();
+        if (!isActivityUsable(activity)) {
+            emitError("ERROR_UNKNOWN", null);
             return;
         }
 
-        ReviewManager manager = ReviewManagerFactory.create(getActivity());
-        Task<ReviewInfo> request = manager.requestReviewFlow();
+        try {
+            GoogleApiAvailability googleApiAvailability = GoogleApiAvailability.getInstance();
+            int status = googleApiAvailability.isGooglePlayServicesAvailable(activity);
 
-        request.addOnCompleteListener(task -> {
-            if (task.isSuccessful()) {
-                ReviewInfo reviewInfo = task.getResult();
-                Task<Void> flow = manager.launchReviewFlow(getActivity(), reviewInfo);
-
-                flow.addOnCompleteListener(reviewFlow -> {
-                    // The flow has finished. The API does not indicate whether the user
-                    // reviewed or not, or even whether the review dialog was shown. Thus, no
-                    // matter the result, we continue our app flow.
-                    emitSignal("rating_completed");
-                });
-
-            } else {
-                emitSignal("rating_error", "ERROR_UNKNOWN");
+            if (status != ConnectionResult.SUCCESS) {
+                emitError("ERROR_GOOGLE_PLAY_UNAVAILABLE", null);
+                return;
             }
-        });
+
+            ReviewManager manager = ReviewManagerFactory.create(activity);
+            Task<ReviewInfo> request = manager.requestReviewFlow();
+
+            request.addOnCompleteListener(task -> {
+                if (task.isSuccessful()) {
+                    launchReviewFlow(manager, task.getResult());
+                } else {
+                    emitError("ERROR_UNKNOWN", task.getException());
+                }
+            });
+        } catch (Exception e) {
+            emitError("ERROR_UNKNOWN", e);
+        }
+    }
+
+    private void launchReviewFlow(ReviewManager manager, ReviewInfo reviewInfo) {
+        // The request takes a while, the player may have closed the game
+        Activity activity = getActivity();
+        if (!isActivityUsable(activity)) {
+            emitError("ERROR_UNKNOWN", null);
+            return;
+        }
+
+        try {
+            Task<Void> flow = manager.launchReviewFlow(activity, reviewInfo);
+
+            flow.addOnCompleteListener(reviewFlow -> {
+                // The flow has finished. The API does not indicate whether the user
+                // reviewed or not, or even whether the review dialog was shown. Thus, no
+                // matter the result, we continue our app flow.
+                emitSignal("rating_completed");
+            });
+        } catch (Exception e) {
+            emitError("ERROR_UNKNOWN", e);
+        }
+    }
+
+    private boolean isActivityUsable(Activity activity) {
+        return activity != null && !activity.isFinishing() && !activity.isDestroyed();
+    }
+
+    private void emitError(String errorCode, Exception e) {
+        Log.e(TAG, errorCode, e);
+        emitSignal("rating_error", errorCode);
     }
 }

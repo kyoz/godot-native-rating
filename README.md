@@ -50,19 +50,74 @@ Supports Godot 3 & 4.
 
 # Installation
 
-## Android
+Download the plugin from [Releases](https://github.com/kyoz/godot-native-rating/releases). Choose the files that match your Godot version:
 
-Download the [Android plugin](https://github.com/kyoz/godot-native-rating/releases) (match your Godot version), and extract them to `your_project/android/plugins`
+- `android-template-<godot version>.zip` for Android
+- `ios-template-<godot version>.zip` for iOS
 
-Enable `Rating` plugin in your Android export preset.
+Then follow the guide for your version: [Godot 4.2+](#godot-42) or [Godot 3.x, 4.0, 4.1](#godot-3x-40-41).
 
-*Note*: You must [use custom build](https://docs.godotengine.org/en/stable/tutorials/export/android_custom_build.html) for Android to use plugins.
+## Godot 4.2+
 
-## iOS
+### Android
 
-Download the [iOS plugin](https://github.com/kyoz/godot-native-rating/releases) (match your Godot version), and extract them to `ios/plugins`
+1. Extract the Android zip to the root folder of your project (where `project.godot` is).
+2. Open `Project > Project Settings > Plugins` and enable `Rating`.
+3. Open `Project > Install Android Build Template...` and install it, if you haven't yet.
+4. Open `Project > Export...`, select your Android preset and enable `Use Gradle Build`.
 
-Enable `Rating` plugin in your iOS export preset.
+The Google Play libraries are added automatically, you don't have to do anything else.
+
+> **Upgrading from an old version?** Remove `Rating.gdap` and `rating-release.aar` from `android/plugins` first, or the build can fail because of duplicate classes. Your code stays the same.
+
+### iOS
+
+1. Extract the iOS zip to `ios/plugins` in your project.
+2. Open `Project > Export...`, select your iOS preset and enable `Rating` in the `Plugins` section.
+
+### Autoload
+
+1. Download [Rating.gd](./autoload/godot_4/Rating.gd) and put it in your project, for example `autoload/Rating.gd`.
+2. Open `Project > Project Settings > Globals > Autoload` (or the `Autoload` tab on older versions) and add it with the name `Rating`.
+
+Your project should look like this:
+
+```
+your_project/
+├── addons/
+│   └── rating/
+│       ├── rating-release.aar
+│       ├── rating_export_plugin.gd
+│       └── plugin.cfg
+├── autoload/
+│   └── Rating.gd
+├── ios/
+│   └── plugins/
+│       └── rating/
+│           ├── rating.debug.a
+│           ├── rating.gdip
+│           └── rating.release.a
+└── project.godot
+```
+
+Now go to [Usage](#usage).
+
+## Godot 3.x, 4.0, 4.1
+
+### Android
+
+1. Install the Android build template, and enable the [custom/Gradle build](https://docs.godotengine.org/en/stable/tutorials/export/android_gradle_build.html) in your Android export preset.
+2. Extract the Android zip to `android/plugins` in your project.
+3. In your Android export preset, enable the `Rating` plugin.
+
+### iOS
+
+1. Extract the iOS zip to `ios/plugins` in your project.
+2. Enable the `Rating` plugin in your iOS export preset.
+
+### Autoload
+
+Download the autoload file for [Godot 3](./autoload/godot_3/Rating.gd) or [Godot 4](./autoload/godot_4/Rating.gd), then add it to your project's Autoload list with the name `Rating`.
 
 # Usage
 
@@ -116,7 +171,7 @@ iOS only. Happens when the plugin can't find an active scene. Make sure you call
 
 > `ERROR_UNKNOWN`
 
-Rarely happens also. For example, on Android, if the user is in China Mainland, they are not allowed native rating. It could also happen if the user installed your app from sources other than Google Play.
+Rarely happens also. For example, on Android, if the user is in China Mainland, they are not allowed native rating. It could also happen if the user installed your app from sources other than Google Play, or closed your app before the rating popup is ready.
 
 # Notes
 

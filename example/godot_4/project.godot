@@ -21,6 +21,10 @@ config/icon="res://icon.svg"
 
 Rating="*res://autoload/Rating.gd"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/rating/plugin.cfg")
+
 [display]
 
 window/size/viewport_width=720

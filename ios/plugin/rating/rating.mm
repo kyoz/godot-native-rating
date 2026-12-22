@@ -7,6 +7,7 @@
 
 #import <Foundation/Foundation.h>
 #import <StoreKit/StoreKit.h>
+#import <UIKit/UIKit.h>
 
 #ifdef VERSION_4_0
 #include "core/object/class_db.h"
@@ -46,14 +47,16 @@ void Rating::show() {
     if (@available(iOS 14.0, *)) {
         UIWindowScene *scene = nil;
         
-        for(UIWindowScene *s in UIApplication.sharedApplication.connectedScenes) {
-            if (s.activationState == UISceneActivationStateForegroundActive) {
-                scene = s;
+        for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {
+            // Other kinds of scene (CarPlay...) can't show the rating popup
+            if ([s isKindOfClass:[UIWindowScene class]] && s.activationState == UISceneActivationStateForegroundActive) {
+                scene = (UIWindowScene *)s;
                 break;
             }
         }
         
         if (scene != nil) {
+            // Deprecated since iOS 18, but the new API is only available in Swift
             [SKStoreReviewController requestReviewInScene:scene];
             emit_signal("rating_completed");
         } else {

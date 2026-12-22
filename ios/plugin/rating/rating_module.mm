@@ -15,7 +15,7 @@
 
 #include "rating_module.h"
 
-Rating * rating;
+Rating * rating = nullptr;
 
 void register_rating_types() {
     rating = memnew(Rating);
@@ -25,5 +25,6 @@ void register_rating_types() {
 void unregister_rating_types() {
     if (rating) {
         memdelete(rating);
+        rating = nullptr;
     }
 }
